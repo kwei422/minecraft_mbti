@@ -1,0 +1,260 @@
+
+<meta charset="utf-8">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--gold:#F5C542;--diamond:#4FF0E1;--grass:#5D9E3F;--night:#1a1a2e;--cream:#F5F0E8;}
+body{font-family:'VT323',monospace;background:var(--night);color:var(--cream);min-height:100vh;overflow-x:hidden;}
+.stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;background:radial-gradient(ellipse at 20% 30%,#ffffff08 1px,transparent 1px),radial-gradient(ellipse at 70% 15%,#ffffff10 1px,transparent 1px),radial-gradient(ellipse at 45% 60%,#ffffff06 1px,transparent 1px),radial-gradient(ellipse at 85% 45%,#ffffff09 1px,transparent 1px),radial-gradient(ellipse at 10% 75%,#ffffff07 1px,transparent 1px);background-size:200px 200px,150px 150px,300px 300px,180px 180px,250px 250px;}
+.pixel-grid{position:fixed;bottom:0;left:0;width:100%;height:100px;z-index:0;background:repeating-linear-gradient(90deg,#5D9E3F 0px,#5D9E3F 15px,#4a8a2e 15px,#4a8a2e 16px),linear-gradient(180deg,#5D9E3F 0px,#5D9E3F 20px,#8B6340 20px,#8B6340 60px,#6b4d2a 60px);border-top:4px solid #4a8a2e;}
+.app{position:relative;z-index:1;max-width:680px;margin:0 auto;padding:1.5rem 1rem 130px;}
+.screen{display:none;}.screen.active{display:block;}
+.title-block{text-align:center;padding:2rem 0 1rem;}
+.title-main{font-family:'Press Start 2P',monospace;font-size:clamp(14px,3.5vw,22px);color:var(--gold);text-shadow:3px 3px 0 #7a5a00,6px 6px 0 #3a2a00;line-height:1.6;letter-spacing:1px;margin-bottom:8px;}
+.title-sub{font-size:22px;color:var(--diamond);letter-spacing:3px;margin-bottom:2rem;}
+.creeper-face{font-size:80px;line-height:1;margin:1rem 0;filter:drop-shadow(0 4px 12px #00aa0066);animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+.start-btn{font-family:'Press Start 2P',monospace;font-size:12px;background:var(--grass);color:#fff;border:none;padding:14px 28px;cursor:pointer;border-bottom:5px solid #3a7020;border-right:5px solid #3a7020;border-top:2px solid #7acc4a;border-left:2px solid #7acc4a;transition:all 0.1s;text-shadow:2px 2px 0 #1a4a0a;margin-top:1rem;letter-spacing:0.5px;}
+.start-btn:hover{background:#6ab840;transform:translateY(-2px);}
+.start-btn:active{transform:translateY(2px);border-bottom-width:2px;border-right-width:2px;}
+.info-row{display:flex;justify-content:center;gap:2rem;margin-top:1.5rem;flex-wrap:wrap;}
+.info-chip{font-size:18px;color:#aaa;background:#ffffff10;border:1px solid #ffffff20;padding:6px 14px;}
+.info-chip span{color:var(--gold);}
+.progress-area{margin-bottom:1.5rem;}
+.progress-label{font-size:18px;color:#aaa;margin-bottom:6px;display:flex;justify-content:space-between;}
+.progress-bar-outer{height:16px;background:#ffffff15;border:2px solid #ffffff20;}
+.progress-bar-inner{height:100%;background:var(--gold);border-right:3px solid #c89a00;transition:width 0.4s ease;position:relative;}
+.progress-bar-inner::after{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:#ffe066;}
+.question-box{background:#ffffff0a;border:2px solid #ffffff15;border-bottom:4px solid #ffffff10;padding:1.5rem;margin-bottom:1.5rem;min-height:90px;position:relative;}
+.question-box::before{content:'';position:absolute;top:-2px;left:-2px;right:-2px;height:3px;background:linear-gradient(90deg,transparent,#ffffff20,transparent);}
+.question-num{font-family:'Press Start 2P',monospace;font-size:9px;color:#555;margin-bottom:12px;}
+.question-text{font-size:clamp(18px,3.5vw,24px);line-height:1.5;color:var(--cream);}
+.options-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:1.5rem;}
+.opt-btn{font-family:'VT323',monospace;font-size:clamp(16px,3vw,20px);line-height:1.4;padding:14px 16px;background:#ffffff08;color:var(--cream);border:2px solid #ffffff20;border-bottom:4px solid #ffffff10;cursor:pointer;text-align:left;transition:all 0.15s;}
+.opt-btn:hover{background:#ffffff15;border-color:#ffffff40;transform:translateY(-2px);}
+.opt-btn:active{transform:translateY(2px);border-bottom-width:2px;}
+.opt-btn.sel-A{background:#a29bfe22;border-color:#a29bfe;color:#e0deff;}
+.opt-btn.sel-B{background:#4FF0E122;border-color:var(--diamond);color:#d0fffc;}
+.opt-letter{font-family:'Press Start 2P',monospace;font-size:9px;display:block;margin-bottom:6px;opacity:0.5;}
+.nav-row{display:flex;justify-content:space-between;align-items:center;gap:12px;}
+.nav-btn{font-family:'Press Start 2P',monospace;font-size:9px;padding:10px 18px;background:transparent;color:#aaa;border:2px solid #ffffff20;cursor:pointer;transition:all 0.1s;}
+.nav-btn:hover{color:var(--cream);border-color:#ffffff40;}
+.nav-btn:disabled{opacity:0.2;cursor:not-allowed;}
+.nav-btn.primary{background:var(--gold);color:#1a1200;border-color:var(--gold);border-bottom:4px solid #8a6a00;text-shadow:none;}
+.nav-btn.primary:hover{background:#ffe066;}
+.nav-btn.primary:disabled{background:#ffffff20;color:#666;border-color:#ffffff20;}
+.result-header{text-align:center;padding:1rem 0 1.5rem;}
+.result-emoji{font-size:64px;margin:0.5rem 0;animation:float 3s ease-in-out infinite;}
+.result-type-code{font-family:'Press Start 2P',monospace;font-size:clamp(28px,7vw,48px);color:var(--gold);text-shadow:4px 4px 0 #7a5a00,8px 8px 0 #3a2a00;letter-spacing:4px;margin-bottom:6px;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{text-shadow:4px 4px 0 #7a5a00,8px 8px 0 #3a2a00;}50%{text-shadow:4px 4px 0 #aa8a00,8px 8px 0 #5a4000,0 0 30px #f5c54240;}}
+.result-archetype{font-family:'Press Start 2P',monospace;font-size:clamp(9px,2vw,12px);color:var(--diamond);letter-spacing:2px;margin-bottom:4px;text-transform:uppercase;}
+.result-name{font-size:clamp(22px,5vw,30px);color:var(--cream);margin-bottom:4px;}
+.result-tagline{font-size:clamp(15px,3vw,19px);color:#aaa;font-style:italic;margin-bottom:1.25rem;}
+.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1.25rem;}
+.score-card{background:#ffffff08;border:2px solid #ffffff15;padding:1rem;}
+.score-title{font-family:'Press Start 2P',monospace;font-size:8px;color:#888;margin-bottom:8px;}
+.score-bar-wrap{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.score-letter{font-family:'Press Start 2P',monospace;font-size:10px;min-width:14px;}
+.score-bar-bg{flex:1;height:10px;background:#ffffff10;border:1px solid #ffffff15;}
+.score-bar-fill{height:100%;transition:width 1s ease;}
+.score-pct{font-size:16px;color:#888;min-width:36px;text-align:right;}
+.desc-box{background:#ffffff08;border:2px solid #ffffff15;padding:1.25rem 1.5rem;margin-bottom:1.25rem;}
+.desc-box h3{font-family:'Press Start 2P',monospace;font-size:9px;color:var(--gold);margin-bottom:10px;letter-spacing:1px;}
+.desc-box p{font-size:clamp(16px,3vw,20px);line-height:1.6;color:#ddd;}
+.traits-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}
+.trait{font-size:16px;background:#ffffff10;border:1px solid #ffffff20;padding:4px 12px;color:var(--diamond);}
+.retake-btn{font-family:'Press Start 2P',monospace;font-size:10px;background:transparent;color:var(--cream);border:2px solid #ffffff30;padding:12px 24px;cursor:pointer;display:block;margin:1rem auto 0;transition:all 0.1s;}
+.retake-btn:hover{border-color:#ffffff60;background:#ffffff08;}
+.fade-in{animation:fadeIn 0.3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+</style>
+
+<div class="stars"></div>
+<div class="pixel-grid"></div>
+<div class="app">
+
+<div class="screen active" id="screen-title">
+  <div class="title-block">
+    <div class="creeper-face">&#x1F332;</div>
+    <div class="title-main">MINECRAFT</div>
+    <div class="title-main" style="color:#4FF0E1;">PERSONALITY</div>
+    <div class="title-main" style="font-size:clamp(10px,2.5vw,16px);color:#aaa;">TYPE INDICATOR</div>
+    <div class="title-sub">&#x26CF; MBTI EDITION &#x26CF;</div>
+    <div class="info-row">
+      <div class="info-chip"><span>24</span> QUESTIONS</div>
+      <div class="info-chip"><span>4</span> DIMENSIONS</div>
+      <div class="info-chip"><span>16</span> TYPES</div>
+    </div>
+    <button class="start-btn" onclick="startQuiz()">&#x25BA; START QUIZ</button>
+  </div>
+</div>
+
+<div class="screen" id="screen-quiz">
+  <div class="progress-area">
+    <div class="progress-label">
+      <span id="prog-text">Question 1 / 24</span>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" id="prog-bar" style="width:0%"></div>
+    </div>
+  </div>
+  <div class="question-box fade-in" id="q-box">
+    <div class="question-num" id="q-num"></div>
+    <div class="question-text" id="q-text"></div>
+  </div>
+  <div class="options-grid">
+    <button class="opt-btn" id="opt-a" onclick="selectAnswer('A')">
+      <span class="opt-letter">OPTION A</span>
+      <span id="opt-a-text"></span>
+    </button>
+    <button class="opt-btn" id="opt-b" onclick="selectAnswer('B')">
+      <span class="opt-letter">OPTION B</span>
+      <span id="opt-b-text"></span>
+    </button>
+  </div>
+  <div class="nav-row">
+    <button class="nav-btn" id="btn-prev" onclick="prevQ()">&#x25C4; BACK</button>
+    <button class="nav-btn primary" id="btn-next" onclick="nextQ()" disabled>NEXT &#x25BA;</button>
+  </div>
+</div>
+
+<div class="screen" id="screen-results">
+  <div class="result-header">
+    <div id="res-emoji" class="result-emoji"></div>
+    <div id="res-type" class="result-type-code"></div>
+    <div id="res-archetype" class="result-archetype"></div>
+    <div id="res-name" class="result-name"></div>
+    <div id="res-tagline" class="result-tagline"></div>
+  </div>
+  <div class="score-grid" id="score-grid"></div>
+  <div class="desc-box"><h3>&#x26CF; YOUR MINECRAFT PERSONALITY</h3><p id="res-desc"></p></div>
+  <div class="desc-box"><h3>&#x1F3D7; YOUR TRAITS</h3><div class="traits-list" id="res-traits"></div></div>
+  <button class="retake-btn" onclick="retake()">&#x21BA; RETAKE QUIZ</button>
+</div>
+
+</div>
+
+<script>
+const questions = [
+  {dim:"EI",dirA:"E",mc:"When you log onto a server after a long day...",optA:"You immediately hop into voice chat and start chatting",optB:"You quietly get to work on your own build"},
+  {dim:"SN",dirA:"S",mc:"When you discover a new biome...",optA:"You catalog exactly what resources are available",optB:"You start imagining incredible things you could build here"},
+  {dim:"TF",dirA:"T",mc:"Your friend's base looks inefficient...",optA:"You tell them directly — honest feedback helps",optB:"You say nothing to avoid hurting their feelings"},
+  {dim:"JP",dirA:"J",mc:"Before a new Minecraft session...",optA:"You have a clear plan for what you'll accomplish",optB:"You just log in and see where the game takes you"},
+  {dim:"EI",dirA:"E",mc:"For a free evening of Minecraft...",optA:"Building on a big server with lots of players around",optB:"A quiet solo session working on your own world"},
+  {dim:"SN",dirA:"S",mc:"Your ideal survival base is...",optA:"Maximally efficient — every block has a purpose",optB:"A place that tells a story, even if it's impractical"},
+  {dim:"TF",dirA:"T",mc:"In a server dispute between two players...",optA:"You side with whoever has the stronger logical argument",optB:"You side with whoever seems most hurt by the situation"},
+  {dim:"JP",dirA:"J",mc:"Your Minecraft chest room is...",optA:"Fully sorted with labeled categories — always",optB:"A glorious mess you can somehow navigate"},
+  {dim:"EI",dirA:"E",mc:"After hours on a busy multiplayer server...",optA:"You feel energized and want to keep playing",optB:"You feel drained and need some quiet time"},
+  {dim:"SN",dirA:"S",mc:"When you start a new world...",optA:"You follow a proven seed strategy that works",optB:"You explore with zero plan and see what you find"},
+  {dim:"TF",dirA:"F",mc:"A fellow player's base just got griefed...",optA:"You comfort them first — it must feel awful",optB:"You focus on practical steps to recover and prevent it"},
+  {dim:"JP",dirA:"J",mc:"A creeper blows up part of your base...",optA:"Frustrating — you had a plan and now it's disrupted",optB:"Kind of exciting honestly — unexpected adventure"},
+  {dim:"EI",dirA:"E",mc:"On a server, you're most likely to be...",optA:"The one organizing events and rallying people together",optB:"The one quietly building something impressive alone"},
+  {dim:"SN",dirA:"S",mc:"What makes you proudest in Minecraft...",optA:"A technically flawless redstone machine that actually works",optB:"A build that tells a story or captures a feeling"},
+  {dim:"TF",dirA:"T",mc:"Distributing loot after a group raid...",optA:"Split it mathematically based on contribution",optB:"Give more to whoever needs it most right now"},
+  {dim:"JP",dirA:"J",mc:"Your build commitment style...",optA:"Finish one massive project completely before starting the next",optB:"Keep multiple exciting unfinished projects going at once"},
+  {dim:"EI",dirA:"I",mc:"When you hit a really tricky build problem...",optA:"You work it out alone before asking anyone",optB:"You immediately ask the server for ideas"},
+  {dim:"SN",dirA:"S",mc:"Learning a new Minecraft mechanic...",optA:"Follow a step-by-step tutorial — concrete and clear",optB:"Figure out the underlying logic and theory yourself"},
+  {dim:"TF",dirA:"T",mc:"Voting on a new server rule...",optA:"Vote for whatever is most objectively fair",optB:"Vote for what feels right for the community's wellbeing"},
+  {dim:"JP",dirA:"J",mc:"A major new Minecraft update just dropped...",optA:"You already have a plan for the new features before loading",optB:"You jump in and discover what's new as you go"},
+  {dim:"EI",dirA:"E",mc:"Being well-known across a popular server sounds...",optA:"Exciting and motivating",optB:"Honestly a bit overwhelming"},
+  {dim:"SN",dirA:"S",mc:"Your most appealing mega-project...",optA:"Recreating a real historical city block-for-block",optB:"Building an entirely alien world that's never existed"},
+  {dim:"TF",dirA:"T",mc:"A server admin makes a rule that's logical but feels unfair...",optA:"You follow it — rules are rules",optB:"You push back because it doesn't feel right"},
+  {dim:"JP",dirA:"J",mc:"Being forced to log off mid-build...",optA:"It stays on your mind until you can finish it",optB:"You let it go easily — it'll be there tomorrow"},
+];
+
+const typeData = {
+  ISTJ:{emoji:"\u2699\uFE0F",archetype:"The Vault Keeper",name:"Methodical. Reliable. Built different.",tagline:'"Every chest labeled. Every plan honored."',desc:"In any server, you're the bedrock everyone builds on. You've memorized the crafting trees, your storage system would make a librarian weep with joy, and you've never once gone mining without a torch count. You don't chase trends or half-finish megaprojects — you pick a goal, execute it flawlessly, and move on. Griefers fear your iron doors. Veterans respect you deeply.",traits:["Reliable","Organized","Patient","Precise","Traditional"]},
+  ISFJ:{emoji:"\uD83D\uDEE1\uFE0F",archetype:"The Hearthguard",name:"Protective. Warm. Always prepared.",tagline:'"Your respawn point is always at my base."',desc:"You are the quiet backbone of every server you touch. You stock the community farms before anyone asks, you remember exactly who needs iron and who's struggling to find food, and you've rebuilt more than one friend's base after a disaster — without being asked, without seeking credit. Your builds feel lived-in and warm. People don't know why they feel safe on your server. It's because of you.",traits:["Caring","Dependable","Loyal","Attentive","Selfless"]},
+  INFJ:{emoji:"\uD83D\uDCDC",archetype:"The Lore Weaver",name:"Visionary. Private. Quietly profound.",tagline:'"There are books hidden in every room."',desc:"Your Minecraft world isn't a game — it's a mythology. You've named the villages, written the history of fallen kingdoms, and left lore books tucked inside chests for anyone curious enough to look. You play mostly alone not because you're antisocial but because few players can keep up with the depth of what you're building. Those who explore your worlds come away feeling like they've read a novel.",traits:["Visionary","Deep","Purposeful","Mysterious","Creative"]},
+  INTJ:{emoji:"\uD83C\uDFF0",archetype:"The Grand Architect",name:"Strategic. Independent. Ruthlessly efficient.",tagline:'"I had a schematic before I placed a single block."',desc:"You don't build — you engineer. You had blueprints, contingency plans, and a phased construction timeline before the world even loaded. Your bases are engineering marvels of mob-proofing, resource efficiency, and visual precision. You play solo mostly because no one else can match your pace or your standards. Your redstone is functional art. Your mega-projects actually get finished.",traits:["Strategic","Precise","Ambitious","Independent","Analytical"]},
+  ISTP:{emoji:"\u26CF\uFE0F",archetype:"The Cave Diver",name:"Adaptable. Hands-on. Unshakeable.",tagline:'"No map. No plan. Full stack of diamonds anyway."',desc:"You descended into that cave with nothing but a stone sword and curiosity, and somehow came back with diamonds, a skeleton loot haul, and a story about fighting three creepers in the dark. You don't learn from wikis — you learn by doing, and you do it better than people who spent hours researching. Crafting recipes just live in your hands. Speedrunners have your poster on their wall.",traits:["Adaptable","Resourceful","Cool-headed","Hands-on","Fearless"]},
+  ISFP:{emoji:"\uD83C\uDFA8",archetype:"The Block Painter",name:"Aesthetic. Gentle. Quietly brilliant.",tagline:'"My dirt house is more beautiful than your castle."',desc:"You build because creation brings you joy, full stop — not for server fame, not for efficiency metrics, not for anyone else's approval. Your bases have hand-placed flower arrangements, custom dye palettes on banners, and lantern lighting that somehow always hits perfect. You're not in any faction wars. You're making something beautiful, and everyone else's screenshots look worse by comparison.",traits:["Creative","Gentle","Aesthetic","Authentic","Free-spirited"]},
+  INFP:{emoji:"\uD83C\uDF19",archetype:"The World Dreamer",name:"Imaginative. Idealistic. Endlessly beginning.",tagline:'"Each new world is a universe of possibility."',desc:"You have more unfinished worlds than finished ones, and that's not a flaw — that's who you are. Each new world represents a feeling, a story, a version of something you're reaching toward. You build from emotion first: when something feels right, you know. Your pet wolves have names and tragic backstories. You've written in-game books that nobody will ever read except you, and they're somehow beautiful.",traits:["Imaginative","Idealistic","Empathetic","Dreamy","Authentic"]},
+  INTP:{emoji:"\uD83D\uDD2C",archetype:"The Redstone Theorist",name:"Curious. Logical. Perpetually testing.",tagline:'"The wiki is wrong. I checked."',desc:"You don't trust the wiki — you verify it. You've discovered at least two mechanics that no tutorial mentions, stumbled upon a dupe glitch through pure curiosity, and built machines that technically work but that nobody else fully understands. Your base looks like a research facility mid-experiment. You're not playing the game so much as running simulations inside it.",traits:["Analytical","Inventive","Logical","Curious","Independent"]},
+  ESTP:{emoji:"\u2694\uFE0F",archetype:"The Raid Leader",name:"Bold. Improvising. First into the fight.",tagline:'"I don\'t need armor. I have speed."',desc:"PvP servers were built for you. You read the battlefield before anyone else does, you improvise mid-fight faster than others can plan, and you've memorized every weapon's attack cooldown without ever trying to. You live in the moment — deep builds and five-step plans bore you. Throw you into a faction war with two iron swords and watch what happens. Spoiler: you win.",traits:["Bold","Energetic","Competitive","Adaptable","Instinctive"]},
+  ESFP:{emoji:"\uD83C\uDFB5",archetype:"The Server Hype Merchant",name:"Energetic. Social. Infectious fun.",tagline:'"I made gravel farming feel like a party somehow."',desc:"You are the reason people log on. You organize the events nobody planned, you narrate everything in voice chat, and you somehow turned a routine iron farm run into a two-hour adventure story that everyone's still quoting a week later. You're not the most efficient builder on the server. You're something better: you're the reason building is fun.",traits:["Fun-loving","Spontaneous","Warm","Enthusiastic","Social"]},
+  ENFP:{emoji:"\u2728",archetype:"The Megaproject Visionary",name:"Ambitious. Inspiring. Perpetually mid-project.",tagline:'"What if we scaled it up by like... ten times?"',desc:"You pitched a 1:1 scale replica of an entire continent at 11pm on a Tuesday and somehow got eight people to commit before midnight. That's your gift. Your ideas are genuinely grand, your enthusiasm is structurally contagious, and every server you touch ends up dreaming bigger. Yes, you have six unfinished projects. Yes, you started a seventh. The ideas are always good.",traits:["Enthusiastic","Creative","Inspiring","Spontaneous","Ambitious"]},
+  ENTP:{emoji:"\uD83D\uDCA1",archetype:"The Chaos Architect",name:"Clever. Provocative. Gloriously unhinged.",tagline:'"It shouldn\'t work. It does. I\'m not sorry."',desc:"You found three exploits on day one, argued with the server admin about two rules you found philosophically inconsistent, and built a trap base so labyrinthine that nobody has ever successfully escaped it. You're not griefing — you're conducting experiments. You play Minecraft like a debate against the game's own logic, and you're winning.",traits:["Inventive","Clever","Unconventional","Argumentative","Bold"]},
+  ESTJ:{emoji:"\uD83D\uDC51",archetype:"The Server Warden",name:"Decisive. Organized. The server runs because of you.",tagline:'"I wrote the rulebook. I enforce it fairly."',desc:"Someone has to make sure this server doesn't devolve into anarchy, and you volunteered before anyone else even thought to ask. You've drafted the community guidelines, organized the shared infrastructure, set up fair trade systems, and banned exactly two griefers with impartial precision. The server functions because you make it function.",traits:["Organized","Direct","Dependable","Fair","Efficient"]},
+  ESFJ:{emoji:"\uD83C\uDFD8\uFE0F",archetype:"The Community Steward",name:"Warm. Generous. The server's glue.",tagline:'"I built the spawn. Nobody asked me to."',desc:"You are the quiet infrastructure of every community you join. You built the spawn welcome area because new players deserve a good first impression. You remember everyone's name, check in on players who haven't logged on in a week, and stock the community farms before anyone realizes they're low. You're building a place where people want to come back — and it's working.",traits:["Warm","Loyal","Generous","Organized","Attentive"]},
+  ENFJ:{emoji:"\uD83C\uDF1F",archetype:"The Faction Champion",name:"Charismatic. Inspiring. Natural-born leader.",tagline:'"We can build something great. I know we can."',desc:"You were made for faction leadership. Your pre-war speech in global chat genuinely moved people. You hold alliances together through sheer force of personality, you mediate disputes before they escalate, and you somehow make every player feel like a vital part of something bigger. What you're really constructing is a community, a cause, a reason to log on.",traits:["Charismatic","Empathetic","Inspiring","Organized","Visionary"]},
+  ENTJ:{emoji:"\uD83D\uDDE1\uFE0F",archetype:"The Warlord Sovereign",name:"Strategic. Commanding. Inevitable.",tagline:'"I mapped your base before you finished building it."',desc:"You don't play on servers. You conquer them — methodically, patiently, and with a three-phase expansion plan drafted before the first night falls. You've already mapped rival faction positions, calculated optimal raid timing windows, and identified which alliances to forge and which to discard. Other players build bases. You build empires.",traits:["Strategic","Commanding","Decisive","Ambitious","Relentless"]},
+};
+
+let current=0;
+let answers=new Array(questions.length).fill(null);
+
+function startQuiz(){showScreen('screen-quiz');renderQ();}
+function showScreen(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');}
+
+function renderQ(){
+  const q=questions[current];
+  const pct=Math.round((current/questions.length)*100);
+  document.getElementById('prog-text').textContent='Question '+(current+1)+' / '+questions.length;
+  document.getElementById('prog-pct').textContent=pct+'%';
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('q-num').textContent='QUESTION '+(current+1);
+  document.getElementById('q-text').textContent=q.mc;
+  document.getElementById('opt-a-text').textContent=q.optA;
+  document.getElementById('opt-b-text').textContent=q.optB;
+  const a=document.getElementById('opt-a'),b=document.getElementById('opt-b');
+  a.className='opt-btn'+(answers[current]==='A'?' sel-A':'');
+  b.className='opt-btn'+(answers[current]==='B'?' sel-B':'');
+  document.getElementById('btn-next').disabled=answers[current]===null;
+  document.getElementById('btn-prev').disabled=current===0;
+  const box=document.getElementById('q-box');
+  box.classList.remove('fade-in');void box.offsetWidth;box.classList.add('fade-in');
+}
+
+function selectAnswer(choice){
+  answers[current]=choice;
+  document.getElementById('opt-a').className='opt-btn'+(choice==='A'?' sel-A':'');
+  document.getElementById('opt-b').className='opt-btn'+(choice==='B'?' sel-B':'');
+  document.getElementById('btn-next').disabled=false;
+}
+
+function nextQ(){
+  if(answers[current]===null)return;
+  if(current<questions.length-1){current++;renderQ();}
+  else showResults();
+}
+
+function prevQ(){if(current>0){current--;renderQ();}}
+
+function calcType(){
+  const s={E:0,I:0,S:0,N:0,T:0,F:0,J:0,P:0};
+  questions.forEach((q,i)=>{
+    const ans=answers[i];if(!ans)return;
+    const chosen=ans==='A'?q.dirA:(q.dirA===q.dim[0]?q.dim[1]:q.dim[0]);
+    s[chosen]++;
+  });
+  return{
+    type:(s.E>=s.I?'E':'I')+(s.S>=s.N?'S':'N')+(s.T>=s.F?'T':'F')+(s.J>=s.P?'J':'P'),
+    scores:s
+  };
+}
+
+function showResults(){
+  const{type,scores}=calcType();
+  const d=typeData[type];
+  document.getElementById('res-emoji').textContent=d.emoji;
+  document.getElementById('res-type').textContent=type;
+  document.getElementById('res-archetype').textContent=d.archetype;
+  document.getElementById('res-name').textContent=d.name;
+  document.getElementById('res-tagline').textContent=d.tagline;
+  document.getElementById('res-desc').textContent=d.desc;
+  document.getElementById('res-traits').innerHTML=d.traits.map(t=>'<span class="trait">'+t+'</span>').join('');
+  const dims=[['E','I'],['S','N'],['T','F'],['J','P']];
+  const titles=['ENERGY','INFORMATION','DECISIONS','LIFESTYLE'];
+  const dc={E:'#a29bfe',I:'#a29bfe',S:'#4FF0E1',N:'#4FF0E1',T:'#fd79a8',F:'#fd79a8',J:'#F5C542',P:'#F5C542'};
+  document.getElementById('score-grid').innerHTML=dims.map((p,i)=>{
+    const tot=scores[p[0]]+scores[p[1]];
+    const pA=tot?Math.round(scores[p[0]]/tot*100):50;
+    return'<div class="score-card"><div class="score-title">'+titles[i]+'</div><div class="score-bar-wrap"><span class="score-letter" style="color:'+dc[p[0]]+'">'+p[0]+'</span><div class="score-bar-bg"><div class="score-bar-fill" style="width:'+pA+'%;background:'+dc[p[0]]+';"></div></div><span class="score-pct">'+pA+'%</span></div><div class="score-bar-wrap"><span class="score-letter" style="color:'+dc[p[1]]+'">'+p[1]+'</span><div class="score-bar-bg"><div class="score-bar-fill" style="width:'+(100-pA)+'%;background:'+dc[p[1]]+';"></div></div><span class="score-pct">'+(100-pA)+'%</span></div></div>';
+  }).join('');
+  showScreen('screen-results');window.scrollTo(0,0);
+}
+
+function retake(){current=0;answers=new Array(questions.length).fill(null);showScreen('screen-title');}
+</script>
